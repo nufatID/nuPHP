@@ -30,7 +30,7 @@ if (!defined('APP_DEBUG')) define('APP_DEBUG', filter_var(env('APP_DEBUG', true)
 if (!defined('APP_KEY')) define('APP_KEY', env('APP_KEY', 'base64:nuPHPSecretKey12345678901234567890'));
 
 // Database connection constants
-if (!defined('DB_DRIVER')) define('DB_DRIVER', env('DB_DRIVER', 'mysql'));
+if (!defined('DB_DRIVER')) define('DB_DRIVER', env('DB_DRIVER', 'sqlite'));
 if (!defined('DB_HOST')) define('DB_HOST', env('DB_HOST', '127.0.0.1'));
 if (!defined('DB_PORT')) define('DB_PORT', env('DB_PORT', '3306'));
 if (!defined('DB_USER')) define('DB_USER', env('DB_USER', 'root'));
