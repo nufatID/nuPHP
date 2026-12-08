@@ -107,12 +107,27 @@ if (!function_exists('InitFolder')) {
 
 // Custom Routes
 Route::add('/', function () {
-    View('welcome', ['title' => 'Selamat Datang di nuPHP Framework v3.0']);
+    View('welcome', ['title' => 'Selamat Datang di nuPHP Framework v3.1']);
 });
 
 Route::add('/welcome', function () {
-    View('welcome', ['title' => 'Selamat Datang di nuPHP Framework v3.0']);
+    View('welcome', ['title' => 'Selamat Datang di nuPHP Framework v3.1']);
 });
+
+// Basic User Auth Starter Routes (Login, Register, Dashboard, Logout)
+Route::add('/login', function () { (new \App\Controllers\AuthController())->showLogin(); }, 'get');
+Route::add('/login', function () { (new \App\Controllers\AuthController())->login(); }, 'post');
+Route::add('/auth/login', function () { (new \App\Controllers\AuthController())->showLogin(); }, 'get');
+Route::add('/auth/login', function () { (new \App\Controllers\AuthController())->login(); }, 'post');
+
+Route::add('/register', function () { (new \App\Controllers\AuthController())->showRegister(); }, 'get');
+Route::add('/register', function () { (new \App\Controllers\AuthController())->register(); }, 'post');
+Route::add('/auth/register', function () { (new \App\Controllers\AuthController())->showRegister(); }, 'get');
+Route::add('/auth/register', function () { (new \App\Controllers\AuthController())->register(); }, 'post');
+
+Route::add('/dashboard', function () { (new \App\Controllers\AuthController())->dashboard(); }, 'get');
+Route::add('/logout', function () { (new \App\Controllers\AuthController())->logout(); }, ['get', 'post']);
+Route::add('/auth/logout', function () { (new \App\Controllers\AuthController())->logout(); }, ['get', 'post']);
 
 // Auto-load Modular Sub-Router Files (app/router/*.php or router/*.php or app/routes/*.php)
 $routerDirs = [__DIR__ . '/router', __DIR__ . '/routes', dirname(__DIR__) . '/router'];

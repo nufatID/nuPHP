@@ -2,138 +2,137 @@
 
 namespace App\Core;
 
-use App\Model\User;
+use App\Models\User;
 
+/**
+ * nuPHP Starter Auth Helper (Easy to Customize)
+ *
+ * Contoh penggunaan di Controller / View:
+ *   Auth::check()              -> cek apakah user sudah login
+ *   Auth::user()               -> ambil object User aktif (atau null)
+ *   Auth::requireLogin()       -> wajib login, redirect ke /login jika belum
+ *   Auth::attempt($id, $pass)  -> proses login (email atau username)
+ *   Auth::register(...)        -> daftar user baru
+ *   Auth::logout()             -> keluar & hapus session/cookie
+ */
 class Auth
 {
-    public $auth = AUTH;
-
-    public function __construct($re = null)
+    public static function check(): bool
     {
-        if (isset($_POST['auth_login']) && $_POST['auth_login'] == $_SESSION['token_csrf']) {
-            $remember = isset($_POST['remember']) ? true : false;
-            $this->login($_POST["username"], $_POST['password'], $remember);
-            exit();
+        if (isset($_SESSION['auth_user_id'])) {
+            return true;
         }
-
-        // Auto-login
-        if (!isset($_SESSION['login']) && isset($_COOKIE['token_login'])) {
-            $user = User::where('token', $_COOKIE['token_login'])->first();
+        // Auto-login via remember cookie
+        if (!empty($_COOKIE['nuphp_remember'])) {
+            $user = User::where('token', $_COOKIE['nuphp_remember'])->first();
             if ($user) {
-                $_SESSION['login'] = $user->id;
-                $_SESSION['login_member'] = $user->member_id;
-                $_SESSION['login_noreg'] = $user->noreg;
-                $_SESSION['login_role'] = $user->role;
-                $_SESSION['token_login'] = $_COOKIE['token_login'];
-                $this->recordLog($_COOKIE['token_login'], $user->id);
+                self::startSession($user, false);
+                return true;
             }
         }
-
-        $this->auth = (isset($re)) ? $re : $this->auth;
-        ($this->auth) ? $this->checklog() : '';
+        return false;
     }
 
-    private function checklog()
+    public static function user(): ?User
     {
-        if (!isset($_SESSION['login'])) {
-            $this->auth = false;
-            header("Location: " . getBaseUrl() . "auth/login");
-            exit();
-        } else {
-            $this->checkToken();
+        if (!self::check()) {
+            return null;
+        }
+        return User::find($_SESSION['auth_user_id']);
+    }
+
+    public static function id(): ?int
+    {
+        return self::check() ? (int) $_SESSION['auth_user_id'] : null;
+    }
+
+    public static function requireLogin(string $redirectTo = '/login'): void
+    {
+        if (!self::check()) {
+            $_SESSION['auth_intended'] = $_SERVER['REQUEST_URI'] ?? '/dashboard';
+            header('Location: ' . $redirectTo);
+            exit;
         }
     }
 
-    public function checkToken()
+    public static function requireGuest(string $redirectTo = '/dashboard'): void
     {
-        $token = $_SESSION['token_login'] ?? $_COOKIE['token_login'] ?? null;
-        $user = User::where('token', $token)->first();
-        if (!$user) {
-            unset($_SESSION['login']);
-            setcookie('token_login', '', time() - 3600, "/"); // Hapus cookie jika token tidak valid
-            header("Location: " . getBaseUrl());
+        if (self::check()) {
+            header('Location: ' . $redirectTo);
+            exit;
         }
     }
 
-    public function Password($p)
+    public static function attempt(string $identity, string $password, bool $remember = false): bool
     {
-        $options = [
-            'cost' => 10,
-        ];
-        return password_hash($p, PASSWORD_BCRYPT, $options);
-    }
+        $identity = trim($identity);
+        if ($identity === '' || $password === '') {
+            return false;
+        }
 
-    public function logout()
-    {
-        unset($_SESSION['login']);
-        session_unset();
-        session_destroy();
-        setcookie('token_login', '', time() - 3600, "/"); // Hapus cookie
-
-        header("Location: " . getBaseUrl());
-    }
-
-    public function login($emailOrUsername, $password, $remember = false)
-    {
-        $user = User::where('email', $emailOrUsername)
-            ->orWhere('username', $emailOrUsername)
+        $user = User::where('email', $identity)
+            ->orWhere('username', $identity)
             ->first();
 
-        if ($user && password_verify($password, $user->password_hash)) {
-            $token = bin2hex(random_bytes(17));
-            $_SESSION['login'] = $user->id;
-            $_SESSION['login_member'] = $user->member_id;
-            $_SESSION['login_noreg'] = $user->noreg;
-            $_SESSION['login_role'] = $user->role;
-            $_SESSION['token_login'] = $token;
-
-            if ($remember) {
-                setcookie('token_login', $token, time() + (86400 * 30), "/"); // 30 days
-            } else {
-                setcookie('token_login', '', time() - 3600, "/"); // Hapus cookie jika tidak diingat
-            }
-
-            $this->recordLog($token, $user->id);
-
-            if (isset($_SESSION['oldpage'])) {
-                header("Location: " . $_SESSION['oldpage']);
-            } else {
-                header("Location: " . getBaseUrl());
-            }
-            exit();
-        } else {
-            $this->backto();
+        if (!$user || !password_verify($password, (string) $user->password_hash)) {
+            return false;
         }
+
+        self::startSession($user, $remember);
+        return true;
     }
 
-    private function recordLog($token, $id)
+    public static function register(string $name, string $username, string $email, string $password, string $role = 'user'): array
     {
-        $user = User::find($id);
-        if ($user) {
+        $name = trim($name);
+        $username = strtolower(trim($username));
+        $email = strtolower(trim($email));
+
+        if ($name === '' || $username === '' || $email === '' || strlen($password) < 6) {
+            return ['ok' => false, 'error' => 'Lengkapi semua data (password minimal 6 karakter).'];
+        }
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            return ['ok' => false, 'error' => 'Format email tidak valid.'];
+        }
+        if (User::where('email', $email)->orWhere('username', $username)->exists()) {
+            return ['ok' => false, 'error' => 'Email atau username sudah terdaftar.'];
+        }
+
+        $user = new User();
+        $user->name = $name;
+        $user->username = $username;
+        $user->email = $email;
+        $user->password_hash = password_hash($password, PASSWORD_BCRYPT);
+        $user->role = $role;
+        $user->save();
+
+        self::startSession($user, false);
+        return ['ok' => true, 'user' => $user];
+    }
+
+    public static function logout(): void
+    {
+        if (isset($_SESSION['auth_user_id'])) {
+            $user = User::find($_SESSION['auth_user_id']);
+            if ($user) {
+                $user->token = null;
+                $user->save();
+            }
+        }
+        unset($_SESSION['auth_user_id'], $_SESSION['auth_user_role'], $_SESSION['auth_intended']);
+        setcookie('nuphp_remember', '', time() - 3600, '/');
+    }
+
+    private static function startSession(User $user, bool $remember): void
+    {
+        $_SESSION['auth_user_id'] = $user->id;
+        $_SESSION['auth_user_role'] = $user->role ?? 'user';
+
+        if ($remember) {
+            $token = bin2hex(random_bytes(24));
             $user->token = $token;
-            $user->updated_at = now(); // Use Laravel's now() helper to get the current date and time
             $user->save();
+            setcookie('nuphp_remember', $token, time() + (86400 * 30), '/');
         }
-    }
-
-    public function backto()
-    {
-        $data['err'] = Alert::SetAlert('danger', 'Username atau Password Salah...!!!');
-        Oldata::set();
-        header("Location: " . getBaseUrl() . "auth/login?back");
-        exit();
-    }
-
-    public function backtoR()
-    {
-        $data['err'] = Alert::SetAlert('danger', 'Username atau Password Salah...!!!');
-        Oldata::set();
-        header("Location: " . getBaseUrl() . "auth/login");
-        exit();
-    }
-
-    public function isLoggedIn()
-    {
-        return isset($_SESSION['login']);
     }
 }

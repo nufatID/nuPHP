@@ -10,7 +10,15 @@ class User extends Model
 
     protected $fillable = [
         'name',
+        'username',
         'email',
+        'password_hash',
         'role',
+        'token',
+    ];
+
+    protected $hidden = [
+        'password_hash',
+        'token',
     ];
 }
