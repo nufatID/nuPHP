@@ -8,6 +8,13 @@ $driver = DB_DRIVER;
 
 if ($driver === 'sqlite') {
     $sqlitePath = env('DB_DATABASE', __DIR__ . '/database/database.sqlite');
+    if ($sqlitePath !== ':memory:' && !str_starts_with($sqlitePath, '/') && !preg_match('/^[A-Za-z]:[\\\\\/]/', $sqlitePath)) {
+        $sqlitePath = dirname(__DIR__) . '/' . ltrim($sqlitePath, '/');
+    }
+    if ($sqlitePath !== ':memory:' && !file_exists($sqlitePath)) {
+        @mkdir(dirname($sqlitePath), 0755, true);
+        @touch($sqlitePath);
+    }
     $capsule->addConnection([
         'driver'   => 'sqlite',
         'database' => $sqlitePath,

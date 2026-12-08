@@ -1,12 +1,16 @@
 <?php
 
-namespace App\Model;
+namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
-
 class User extends Model
 {
+    protected $table = 'users';
 
-    protected $fillable = ['email', 'username', 'password_hash', 'active_email'];
+    protected $fillable = [
+        'name',
+        'email',
+        'role',
+    ];
 }

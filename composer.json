@@ -1,34 +1,34 @@
 {
     "name": "nufat/nuphp",
-    "description": "nuPHP Framework - Light & Fast PHP MVC Framework",
-    "keywords": ["framework", "nuphp", "mvc", "php"],
+    "description": "nuPHP Framework - Light & Fast PHP MVC Starter Framework",
+    "keywords": ["framework", "nuphp", "mvc", "php", "sqlite"],
     "homepage": "https://webded.nufat.id",
     "license": "MIT",
     "type": "project",
     "scripts": {
         "post-create-project-cmd": [
-            "@php -r \"file_exists('.env') || copy('.env.example', '.env');\""
+            "@php -r \"file_exists('.env') || copy('.env.example', '.env');\"",
+            "@php -r \"is_dir('core/database') || mkdir('core/database', 0755, true); file_exists('core/database/database.sqlite') || touch('core/database/database.sqlite');\""
         ]
     },
     "require": {
-        "php": "^8.1 || ^8.2 || ^8.3",
+        "php": "^8.1 || ^8.2 || ^8.3 || ^8.4",
         "steampixel/simple-php-router": "^0.7.1",
         "illuminate/database": "^10.0 || ^11.0",
         "illuminate/view": "^10.0 || ^11.0",
         "illuminate/support": "^10.0 || ^11.0",
         "illuminate/pagination": "^10.0 || ^11.0",
         "catfan/medoo": "^2.1",
-        "guzzlehttp/guzzle": "^7.8",
-        "firebase/php-jwt": "^6.10",
         "vlucas/phpdotenv": "^5.6",
-        "phpmailer/phpmailer": "^6.9",
-        "dompdf/dompdf": "^3.0",
-        "phpoffice/phpspreadsheet": "^2.0 || ^1.29",
-        "fakerphp/faker": "^1.23",
-        "lasserafn/php-initial-avatar-generator": "^4.0",
-        "picqer/php-barcode-generator": "^2.4 || ^3.0",
         "nufat/cli": "^3.0.0",
         "nufat/nutemplete": "^3.0.0"
+    },
+    "suggest": {
+        "guzzlehttp/guzzle": "Untuk HTTP client ke API eksternal",
+        "firebase/php-jwt": "Untuk autentikasi JWT API",
+        "phpmailer/phpmailer": "Untuk pengiriman email SMTP",
+        "dompdf/dompdf": "Untuk export PDF",
+        "phpoffice/phpspreadsheet": "Untuk export/import Excel"
     },
     "autoload": {
         "files": [
@@ -55,4 +55,3 @@
     "minimum-stability": "stable",
     "prefer-stable": true
 }
-
