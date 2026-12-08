@@ -18,17 +18,19 @@
         "illuminate/view": "^10.0 || ^11.0",
         "illuminate/support": "^10.0 || ^11.0",
         "illuminate/pagination": "^10.0 || ^11.0",
-        "catfan/medoo": "^2.1",
         "vlucas/phpdotenv": "^5.6",
+        "guzzlehttp/guzzle": "^7.8",
+        "firebase/php-jwt": "^6.10",
+        "phpmailer/phpmailer": "^6.9",
+        "monolog/monolog": "^3.5",
         "nufat/cli": "^3.0.0",
         "nufat/nutemplete": "^3.0.0"
     },
     "suggest": {
-        "guzzlehttp/guzzle": "Untuk HTTP client ke API eksternal",
-        "firebase/php-jwt": "Untuk autentikasi JWT API",
-        "phpmailer/phpmailer": "Untuk pengiriman email SMTP",
+        "catfan/medoo": "Alternatif lightweight SQL query builder selain Eloquent",
         "dompdf/dompdf": "Untuk export PDF",
-        "phpoffice/phpspreadsheet": "Untuk export/import Excel"
+        "phpoffice/phpspreadsheet": "Untuk export/import Excel",
+        "fakerphp/faker": "Untuk generate dummy data saat testing"
     },
     "autoload": {
         "files": [
