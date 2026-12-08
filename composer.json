@@ -20,8 +20,8 @@
         "illuminate/pagination": "^10.0 || ^11.0",
         "vlucas/phpdotenv": "^5.6",
         "guzzlehttp/guzzle": "^7.8",
-        "firebase/php-jwt": "^6.10",
-        "phpmailer/phpmailer": "^6.9",
+        "firebase/php-jwt": "^7.2",
+        "phpmailer/phpmailer": "^7.5",
         "monolog/monolog": "^3.5",
         "nufat/cli": "^3.0.0",
         "nufat/nutemplete": "^3.0.0"
